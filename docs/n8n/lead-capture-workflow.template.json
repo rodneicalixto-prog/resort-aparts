@@ -1,0 +1,57 @@
+{
+  "name": "Lead Capture - Resort Aparts Olímpia",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-olimpia-resorts",
+        "responseMode": "responseNode"
+      },
+      "id": "webhook-lead",
+      "name": "Webhook Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "name", "name": "nome", "value": "={{ $json.body.name }}", "type": "string" },
+            { "id": "phone", "name": "telefone", "value": "={{ $json.body.phone }}", "type": "string" },
+            { "id": "period", "name": "periodo", "value": "={{ $json.body.period }}", "type": "string" },
+            { "id": "guests", "name": "quantidade_pessoas", "value": "={{ $json.body.guests }}", "type": "string" },
+            { "id": "source", "name": "origem", "value": "={{ $json.body.source || 'site-resort-aparts-olimpia' }}", "type": "string" },
+            { "id": "created", "name": "data_criacao", "value": "={{ $json.body.createdAt || $now }}", "type": "string" },
+            { "id": "status", "name": "status", "value": "Novo", "type": "string" }
+          ]
+        }
+      },
+      "id": "set-normalizar-lead",
+      "name": "Normalizar Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ { \"ok\": true, \"message\": \"Lead recebido\" } }"
+      },
+      "id": "respond-ok",
+      "name": "Responder OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Webhook Lead": {
+      "main": [[{ "node": "Normalizar Lead", "type": "main", "index": 0 }]]
+    },
+    "Normalizar Lead": {
+      "main": [[{ "node": "Responder OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "notes": "Template inicial. Adicione Google Sheets e Evolution API conforme suas credenciais."
+}
